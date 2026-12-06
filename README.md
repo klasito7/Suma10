@@ -7,3 +7,7 @@ Juego de parejas de números (tipo Number Match) sin publicidad, con 1000 nivele
 - Pantalla automática, clara o negra AMOLED.
 - Pensado para iPhone (Safari): instalala con **Compartir → Agregar a inicio**. Funciona sin conexión.
 - El progreso se guarda en el celular.
+
+## Versiones
+
+Cada cambio sube el número en `index.html` (`VER`) y en `version.json`. La app revisa `version.json` al abrir, al volver a la app y cada 20 minutos; si hay una versión más nueva muestra un cartel que solo se cierra con **Actualizar ahora** (el progreso queda guardado).
