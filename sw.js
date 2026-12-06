@@ -1,7 +1,7 @@
 // Sumá 10: primero busca en internet (así siempre tiene la última versión)
 // y si no hay señal usa la copia guardada, para jugar sin conexión.
-const CACHE = 'suma10-v2.1';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'suma10-v2.2';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'tomy.jpg', 'dingo.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
