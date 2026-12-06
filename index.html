@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Sumá 10">
+<meta name="theme-color" content="#0f8b8d">
+<title>Sumá 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y simple, letras grandes para jugar tranquila
+   IDEA: hoja cuadriculada de cuaderno sobre una mesa turquesa
+   PICTURE: el tablero mismo, ocupando la pantalla
+   COLOUR/TYPE: turquesa #0f8b8d, papel blanco, coral #ff5a4f, amarillo #ffd23f; Nunito redondeada
+   LAYOUT: barra arriba, tablero al centro, tres botones grandes abajo */
+:root{--bg:#0f8b8d;--paper:#ffffff;--ink:#1b2330;--line:#d6e6ef;--coral:#ff5a4f;--sun:#ffd23f;--soft:#e9f5f5;--glass:rgba(255,255,255,.18);--edge:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-skin=claro]){--bg:#0b2e30;--paper:#162124;--ink:#eef3f2;--line:#26363a;--soft:#203135}}
+:root[data-theme=dark]:not([data-skin=claro]){--bg:#0b2e30;--paper:#162124;--ink:#eef3f2;--line:#26363a;--soft:#203135}
+:root[data-skin=claro]{--bg:#0f8b8d;--paper:#ffffff;--ink:#1b2330;--line:#d6e6ef;--soft:#e9f5f5}
+/* AMOLED: negro puro, los píxeles apagados no gastan batería */
+:root[data-skin=amoled]{--bg:#000;--paper:#000;--ink:#f4f4f4;--line:#1f1f1f;--soft:#141414;--glass:#141414;--edge:#2a2a2a}
+:root[data-skin=amoled] #board,:root[data-skin=amoled] .strip,:root[data-skin=amoled] .tool,:root[data-skin=amoled] .lv,:root[data-skin=amoled] .card{box-shadow:none!important;border:1px solid var(--edge)}
+:root[data-skin=amoled] .lv.cur{border-color:var(--sun)}
+:root[data-skin=amoled] .blocks button.on{background:#f4f4f4;color:#000}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;margin:0}
+body{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:var(--bg);color:var(--ink);font:17px/1.4 Nunito,system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;margin:0}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scr{position:absolute;top:0;left:0;right:0;bottom:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr.on{display:flex}
+.big{min-height:60px;border-radius:18px;background:var(--coral);color:#fff;font-weight:900;font-size:21px;box-shadow:0 4px 0 #c23b32;width:100%}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #c23b32}
+.sec{min-height:52px;border-radius:16px;background:var(--soft);color:var(--ink);font-weight:800;font-size:18px;width:100%}
+@keyframes pulse{to{transform:scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="menu">
+<style>
+#menu{overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+#menu.on{display:block}
+.mtop{padding:26px 20px 6px;max-width:560px;margin:0 auto;color:#fff;text-align:center}
+h1{font-size:50px;line-height:1.05;margin:0;font-weight:900}
+h1 b{background:var(--sun);color:#1b2330;border-radius:14px;padding:0 12px;display:inline-block}
+.sub{font-size:19px;margin:10px 0 18px}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--paper);border-radius:14px;overflow:hidden;margin:0 0 22px;box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.strip span{height:44px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;color:var(--ink);border-right:1px solid var(--line)}
+.strip span:last-child{border:0}
+.strip .p1{background:var(--coral);color:#fff;border-radius:10px}
+.strip .p2{background:var(--sun);color:#1b2330;border-radius:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ghost{min-height:52px;border-radius:16px;background:var(--glass);color:#fff;font-weight:800;font-size:17px}
+.levels{max-width:560px;margin:14px auto 40px;padding:0 16px}
+.levels h3{color:#fff;font-size:22px;margin:10px 0}
+.blocks{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+.blocks button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--glass);color:#fff;font-weight:800;white-space:nowrap}
+.blocks button.on{background:#fff;color:#0f8b8d}
+.lgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lv{background:var(--paper);color:var(--ink);border-radius:14px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:19px;line-height:1.1}
+.lv small{font-size:13px;color:#e0a800;letter-spacing:1px;min-height:15px}
+.lv:disabled{opacity:.35}
+.lv.cur{background:var(--sun);color:#1b2330}
+</style>
+<div class="mtop">
+  <h1>Sumá <b>10</b></h1>
+  <p class="sub">Uní números iguales o que sumen 10</p>
+  <div class="strip" aria-hidden="true"><span class="p1">4</span><span class="p1">6</span><span>8</span><span class="p2">2</span><span class="p2">2</span><span>7</span></div>
+  <button class="big" id="play">Jugar · Nivel 1</button>
+  <div class="row"><button class="ghost" id="howBtn">Cómo se juega</button><button class="ghost" id="sndBtn">Sonido: sí</button></div>
+  <button class="ghost" id="skinBtn" style="width:100%;margin-top:10px">Pantalla: automática</button>
+  <p id="ver" style="font-size:13px;opacity:.75;margin:14px 0 0"></p>
+</div>
+<div class="levels">
+  <h3>Niveles</h3>
+  <div class="blocks" id="blocks"></div>
+  <div class="lgrid" id="lgrid"></div>
+</div>
+</section>
+
+<section class="scr" id="game">
+<style>
+.gh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;color:#fff}
+.hb{min-height:44px;padding:0 14px;border-radius:22px;background:var(--glass);color:#fff;font-weight:800;font-size:16px;white-space:nowrap}
+.gt{text-align:center}
+#lvl{font-weight:900;font-size:23px;line-height:1.1}
+#left{font-size:15px}
+#wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 18px;overscroll-behavior:contain}
+#board{--c:56px;margin:0 auto;width:calc(var(--c) * 6 + 2px);display:grid;grid-template-columns:repeat(6,var(--c));grid-auto-rows:var(--c);background:var(--paper);border-radius:14px;padding:1px;box-shadow:0 10px 30px rgba(0,0,0,.2);overflow:hidden}
+.cl{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--c) * .52);color:var(--ink);padding:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:transform .18s,opacity .18s;font-style:normal}
+.cl:nth-child(6n){border-right:0}
+.cl.s{background:var(--coral);color:#fff;border-radius:12px;border-color:transparent}
+.cl.h{background:var(--sun);color:#1b2330;border-radius:12px;animation:pulse .5s 6 alternate}
+.cl.bad{color:var(--coral);animation:shake .35s}
+.cl.go{transform:scale(.2);opacity:0}
+.gf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 12px 12px}
+.tool{background:var(--paper);color:var(--ink);border-radius:18px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:15px;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.tool:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.tool svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tool .n{position:absolute;top:6px;right:8px;min-width:24px;height:24px;border-radius:12px;background:var(--coral);color:#fff;font-size:14px;line-height:24px;padding:0 6px}
+.tool:disabled{opacity:.45}
+.tool.pulse{animation:pulse .45s 6 alternate}
+#toast{position:absolute;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2330;color:#fff;padding:12px 20px;border-radius:24px;font-weight:800;font-size:17px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#toast.on{opacity:1}
+</style>
+<header class="gh">
+  <button id="back" class="hb">‹ Menú</button>
+  <div class="gt"><div id="lvl">Nivel 1</div><div id="left">Quedan 0</div></div>
+  <button id="restart" class="hb">Reiniciar</button>
+</header>
+<div id="wrap"><div id="board"></div></div>
+<div id="toast"></div>
+<footer class="gf">
+  <button class="tool" id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Deshacer</button>
+  <button class="tool" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Pista<span class="n" id="hintN">0</span></button>
+  <button class="tool" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar<span class="n" id="addN">0</span></button>
+</footer>
+</section>
+
+<div id="modal" role="dialog" aria-modal="true">
+<style>
+#modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+#modal.on{display:flex}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:24px 22px;max-width:420px;width:100%;max-height:86%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.card h2{font-size:30px;line-height:1.1;margin:0 0 10px;font-weight:900}
+.card p,.card li{font-size:18px;margin:6px 0}
+.card ul{padding-left:20px;margin:8px 0}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.stars{font-size:50px;text-align:center;letter-spacing:8px;color:var(--sun);line-height:1.2}
+.stars i{font-style:normal;opacity:.22;color:var(--ink)}
+</style>
+<div class="card"><h2 id="mt"></h2><div id="mb"></div><div class="btns" id="mbtn"></div></div>
+</div>
+
+<script>
+{
+const KEY='suma10_v2',TOP=1000,COLS=6;
+const $=s=>document.querySelector(s);
+let S={max:1,stars:{},cur:null,snd:true,seen:false,skin:'auto'};
+try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t)S=Object.assign(S,t)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---- niveles: cada nivel sale siempre igual y siempre se puede terminar ---- */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cfg(L){const t=(L-1)/(TOP-1),step=Math.floor((L-1)/200);
+  return{pairs:Math.round(8+34*Math.pow(t,.75)),adds:Math.max(1,5-step),hints:Math.max(1,5-step),eq:.65-.4*t,nest:.12+.83*t}}
+function gen(L){const c=cfg(L),r=rng(L*7919+101),a=[];
+  for(let k=0;k<c.pairs;k++){let x,y;
+    if(r()<c.eq){x=y=1+Math.floor(r()*9)}else{x=1+Math.floor(r()*9);y=10-x}
+    if(r()<.5){const q=x;x=y;y=q}
+    const p=r()<c.nest?Math.floor(r()*(a.length+1)):Math.max(0,a.length-Math.floor(r()*3));
+    a.splice(p,0,x,y)}
+  return a}
+
+/* ---- reglas ---- */
+const pairOk=(x,y)=>x&&y&&(x===y||x+y===10);
+function nbrs(b,i){const r=[];let k=i+1;while(k<b.length&&!b[k])k++;if(k<b.length)r.push(k);
+  const c=i%COLS,dirs=[[COLS,0],[COLS+1,1],[COLS-1,-1]];
+  for(let d=0;d<3;d++){const s=dirs[d][0],dc=dirs[d][1];let k=i+s,cc=c+dc;
+    while(k<b.length&&cc>=0&&cc<COLS&&!b[k]){k+=s;cc+=dc}
+    if(k<b.length&&cc>=0&&cc<COLS&&r.indexOf(k)<0)r.push(k)}
+  return r}
+function canMatch(b,i,j){const a=Math.min(i,j),z=Math.max(i,j);return pairOk(b[a],b[z])&&nbrs(b,a).indexOf(z)>=0}
+function firstMove(b){for(let i=0;i<b.length;i++){if(!b[i])continue;const n=nbrs(b,i);for(let q=0;q<n.length;q++)if(pairOk(b[i],b[n[q]]))return[i,n[q]]}return null}
+function compact(b){const o=[];for(let r=0;r<b.length;r+=COLS){const row=b.slice(r,r+COLS);if(row.some(v=>v))o.push.apply(o,row)}return o}
+const count=b=>b.filter(v=>v).length;
+
+/* ---- sonido ---- */
+let AC=null;
+function audioInit(){if(!S.snd)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function tone(f,d,w,type){if(!AC||!S.snd)return;try{const t=AC.currentTime+(w||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function beep(k){if(k==='ok'){tone(660,.12);tone(880,.15,.07)}else if(k==='no'){tone(196,.18,0,'triangle')}else if(k==='row'){[523,659,784].forEach((f,i)=>tone(f,.16,.1+i*.07))}else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.3,i*.13))}else if(k==='add'){tone(440,.1);tone(550,.12,.06)}}
+
+/* ---- pantallas y ventanas ---- */
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+function modal(title,html,btns){$('#mt').textContent=title;$('#mb').innerHTML=html;const box=$('#mbtn');box.innerHTML='';
+  btns.forEach(b=>{const e=document.createElement('button');e.className=b.cls||'sec';e.textContent=b.t;e.addEventListener('click',()=>{$('#modal').classList.remove('on');if(b.fn)b.fn()});box.appendChild(e)});
+  $('#modal').classList.add('on')}
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function howTo(after){modal('Cómo se juega','<ul><li>Tocá dos números <b>iguales</b> (4 y 4) o que <b>sumen 10</b> (3 y 7).</li><li>Tienen que estar <b>pegados</b>: al lado, arriba o abajo, o en diagonal. Los casilleros vacíos no molestan.</li><li>El último de una fila también se une con el primero de la fila de abajo.</li><li>Cuando una fila queda vacía, desaparece.</li><li>¿No hay más parejas? Tocá <b>Agregar</b>: copia los números que quedan al final.</li><li>Ganás cuando vaciás todo el tablero. ¿Te equivocaste? <b>Deshacer</b>.</li><li>Sin usar pistas ni agregar: <b>3 estrellas</b>.</li></ul>',[{t:'¡Dale, a jugar!',cls:'big',fn:after}]);S.seen=true;save()}
+
+/* ---- menú ---- */
+let block=Math.floor((Math.min(S.max,TOP)-1)/100);
+function starTxt(n){return n?'★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n):''}
+function renderMenu(){
+  const L=S.cur?S.cur.L:Math.min(S.max,TOP);
+  $('#play').textContent=(S.cur?'Seguir · Nivel ':'Jugar · Nivel ')+L;
+  $('#sndBtn').textContent='Sonido: '+(S.snd?'sí':'no');
+  $('#skinBtn').textContent='Pantalla: '+SKINS[S.skin];
+  let h='';for(let k=0;k<10;k++)h+='<button data-k="'+k+'" class="'+(k===block?'on':'')+'">'+(k*100+1)+'–'+(k*100+100)+'</button>';
+  $('#blocks').innerHTML=h;
+  h='';for(let i=block*100+1;i<=block*100+100;i++){const lock=i>S.max;h+='<button class="lv'+(i===L?' cur':'')+'" data-l="'+i+'"'+(lock?' disabled':'')+'>'+i+'<small>'+starTxt(S.stars[i]||0)+'</small></button>'}
+  $('#lgrid').innerHTML=h}
+$('#blocks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;block=+b.dataset.k;renderMenu()});
+$('#lgrid').addEventListener('click',e=>{const b=e.target.closest('button.lv');if(!b||b.disabled)return;start(+b.dataset.l)});
+$('#play').addEventListener('click',()=>{audioInit();const L=S.cur?S.cur.L:Math.min(S.max,TOP);if(!S.seen)howTo(()=>start(L));else start(L)});
+$('#howBtn').addEventListener('click',()=>howTo());
+$('#sndBtn').addEventListener('click',()=>{S.snd=!S.snd;save();audioInit();renderMenu()});
+const SKINS={auto:'automática',claro:'clara',amoled:'negra AMOLED'},ORDER=['auto','claro','amoled'];
+function applySkin(){if(!SKINS[S.skin])S.skin='auto';if(S.skin==='auto')document.documentElement.removeAttribute('data-skin');else document.documentElement.setAttribute('data-skin',S.skin);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',S.skin==='amoled'?'#000000':'#0f8b8d')}
+$('#skinBtn').addEventListener('click',()=>{S.skin=ORDER[(ORDER.indexOf(S.skin)+1)%3];save();applySkin();renderMenu()});
+applySkin();
+
+/* ---- juego ---- */
+let G=null,sel=-1,busy=false;
+const board=$('#board'),wrap=$('#wrap');
+function persist(){S.cur=G?{L:G.L,b:G.b,adds:G.adds,hints:G.hints,uh:G.uh,ua:G.ua}:null;save()}
+function start(L){audioInit();
+  if(S.cur&&S.cur.L===L){G=Object.assign({hist:[]},S.cur);G.b=G.b.slice()}
+  else{const c=cfg(L);G={L:L,b:gen(L),adds:c.adds,hints:c.hints,uh:0,ua:0,hist:[]}}
+  sel=-1;busy=false;persist();show('game');render();wrap.scrollTop=0}
+function cellSize(){const w=Math.min((wrap.clientWidth||window.innerWidth)-16,440);return Math.max(40,Math.floor((w-2)/COLS))}
+function render(){
+  board.style.setProperty('--c',cellSize()+'px');
+  const n=G.b.length,cells=Math.max(COLS,Math.ceil(n/COLS)*COLS);let h='';
+  for(let i=0;i<cells;i++){const v=G.b[i];h+=v?'<button class="cl'+(i===sel?' s':'')+'" data-i="'+i+'">'+v+'</button>':'<i class="cl"></i>'}
+  board.innerHTML=h;
+  $('#lvl').textContent='Nivel '+G.L;
+  const left=count(G.b);$('#left').textContent='Quedan '+left+(left===1?' número':' números');
+  $('#hintN').textContent=G.hints;$('#addN').textContent=G.adds;
+  $('#hint').disabled=G.hints<=0;$('#add').disabled=G.adds<=0;$('#undo').disabled=!G.hist.length}
+function cellEl(i){return board.children[i]}
+function mark(){const o=board.querySelector('.s');if(o)o.classList.remove('s');if(sel>=0&&cellEl(sel))cellEl(sel).classList.add('s')}
+function clearHint(){board.querySelectorAll('.h').forEach(e=>e.classList.remove('h'));$('#add').classList.remove('pulse')}
+function push(){G.hist.push({b:G.b.slice(),adds:G.adds});if(G.hist.length>300)G.hist.shift()}
+board.addEventListener('click',e=>{const t=e.target.closest('button.cl');if(!t||busy)return;tap(+t.dataset.i)});
+function tap(i){audioInit();clearHint();
+  if(sel<0){sel=i;mark();return}
+  if(sel===i){sel=-1;mark();return}
+  if(canMatch(G.b,sel,i)){
+    const a=sel;sel=-1;push();busy=true;beep('ok');
+    cellEl(a).classList.remove('s');cellEl(a).classList.add('go');cellEl(i).classList.add('go');
+    setTimeout(()=>{G.b[a]=0;G.b[i]=0;const before=Math.ceil(G.b.length/COLS);G.b=compact(G.b);
+      if(Math.ceil(G.b.length/COLS)<before&&G.b.length)beep('row');
+      busy=false;render();persist();check()},190)
+  }else{const old=cellEl(sel);old.classList.add('bad');setTimeout(()=>old.classList.remove('bad'),400);beep('no');sel=i;mark()}}
+function check(){
+  if(!count(G.b)){win();return}
+  if(!firstMove(G.b)){
+    if(G.adds>0){toast('No quedan parejas: tocá “Agregar”');$('#add').classList.add('pulse')}
+    else lose()}}
+function stars(){const u=G.uh+G.ua;return u===0?3:u<=2?2:1}
+function win(){const L=G.L,st=stars();beep('win');
+  S.stars[L]=Math.max(S.stars[L]||0,st);S.max=Math.min(TOP,Math.max(S.max,L+1));G=null;S.cur=null;save();
+  const sh='<div class="stars">'+'★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i></div>';
+  const msg=L===TOP?'<p>¡Terminaste los 1000 niveles! Sos una genia.</p>':L%100===0?'<p>¡Llegaste al nivel '+L+'! Desde acá se pone más difícil.</p>':'<p>'+(st===3?'¡Perfecto, sin ayuda!':st===2?'¡Muy bien!':'¡Lo lograste!')+'</p>';
+  const btns=[];if(L<TOP)btns.push({t:'Siguiente nivel',cls:'big',fn:()=>start(L+1)});
+  btns.push({t:'Volver al menú',fn:()=>{block=Math.floor((Math.min(S.max,TOP)-1)/100);renderMenu();show('menu')}});
+  modal('¡Nivel '+L+' listo!',sh+msg,btns)}
+function lose(){const L=G.L,b=[];
+  if(G.hist.length)b.push({t:'Deshacer la última',cls:'big',fn:undo});
+  b.push({t:'Empezar el nivel de nuevo',fn:()=>restart(L)});
+  modal('Sin jugadas','<p>No quedan parejas ni números para agregar. Probá deshacer y elegir otra pareja.</p>',b)}
+function restart(L){S.cur=null;start(L)}
+function undo(){if(!G||!G.hist.length)return;const h=G.hist.pop();G.b=h.b;G.adds=h.adds;sel=-1;render();persist()}
+$('#undo').addEventListener('click',()=>{audioInit();clearHint();undo()});
+$('#hint').addEventListener('click',()=>{audioInit();clearHint();if(G.hints<=0)return;
+  const m=firstMove(G.b);
+  if(!m){if(G.adds>0){toast('No hay parejas: tocá “Agregar”');$('#add').classList.add('pulse')}else lose();return}
+  G.hints--;G.uh++;sel=-1;render();m.forEach(i=>cellEl(i).classList.add('h'));
+  const r=cellEl(m[0]).offsetTop;wrap.scrollTo({top:Math.max(0,r-wrap.clientHeight/3),behavior:'smooth'});persist()});
+$('#add').addEventListener('click',()=>{audioInit();clearHint();if(G.adds<=0)return;
+  push();let b=G.b.slice();while(b.length&&!b[b.length-1])b.pop();G.b=b.concat(b.filter(v=>v));
+  G.adds--;G.ua++;sel=-1;beep('add');render();persist();
+  setTimeout(()=>wrap.scrollTo({top:wrap.scrollHeight,behavior:'smooth'}),50);check()});
+$('#back').addEventListener('click',()=>{persist();block=Math.floor(((S.cur?S.cur.L:S.max)-1)/100);renderMenu();show('menu')});
+$('#restart').addEventListener('click',()=>{const L=G.L;modal('¿Reiniciar el nivel '+L+'?','<p>Vuelve a empezar con el tablero original.</p>',[{t:'Sí, reiniciar',cls:'big',fn:()=>restart(L)},{t:'No, seguir jugando'}])});
+window.addEventListener('resize',()=>{if(G&&$('#game').classList.contains('on'))render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G)persist()});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+renderMenu();
+const VER='2.0';
+const standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+$('#ver').textContent='Versión '+VER+(standalone?'':' · Para instalarla: Compartir → Agregar a inicio');
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
